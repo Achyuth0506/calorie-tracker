@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(uuid())
+  email          String   @unique
+  password       String
+  height         Float?
+  weight         Float?
+  goalType       GoalType @default(MAINTAIN)
+  targetCalories Int?
+  createdAt      DateTime @default(now())
+  age        Int?
+  gender     Gender?
+  activity   ActivityLevel?
+  weightEntries WeightEntry[]
+
+  meals Meal[]
+}
+
+model Food {
+  id        String   @id @default(uuid())
+  name      String
+  brand     String?
+  calories  Float
+  protein   Float
+  carbs     Float
+  fat       Float
+  createdAt DateTime @default(now())
+
+  mealItems MealItem[]
+}
+
+model Meal {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  date      DateTime
+  type      MealType
+  createdAt DateTime @default(now())
+
+  items     MealItem[]
+}
+
+model MealItem {
+  id       String @id @default(uuid())
+  meal     Meal   @relation(fields: [mealId], references: [id])
+  mealId   String
+  food     Food   @relation(fields: [foodId], references: [id])
+  foodId   String
+  quantity Float
+}
+
+model WeightEntry {
+  id        String   @id @default(uuid())
+  userId    String
+  weight    Float
+  date      DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum GoalType {
+  LOSS
+  GAIN
+  MAINTAIN
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum ActivityLevel {
+  SEDENTARY
+  LIGHT
+  MODERATE
+  ACTIVE
+  VERY_ACTIVE
+}
